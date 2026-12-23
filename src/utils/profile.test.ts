@@ -31,13 +31,15 @@ describe('getHeavyWorkerBody', () => {
   });
 });
 
-// `getMaxTier` never returns once the energy covers the capped body (1650 heavy, 3000 simple), so stay below that.
 describe('getMaxTierSimpleWorker', () => {
   it.each([
     [249, 0],
     [250, 1],
     [499, 1],
-    [500, 2]
+    [500, 2],
+    [2999, 11],
+    [3000, 12],
+    [12900, 12]
   ])('returns the highest tier that %i energy can pay for: %i', (energy, tier) => {
     expect(getMaxTierSimpleWorker(energy)).toBe(tier);
   });
@@ -48,7 +50,10 @@ describe('getMaxTierHeavyWorker', () => {
     [249, 0],
     [250, 1],
     [549, 1],
-    [550, 2]
+    [550, 2],
+    [1649, 5],
+    [1650, 6],
+    [12900, 6]
   ])('returns the highest tier that %i energy can pay for: %i', (energy, tier) => {
     expect(getMaxTierHeavyWorker(energy)).toBe(tier);
   });
