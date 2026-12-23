@@ -6,7 +6,7 @@ import * as Harvester from 'roles/harvester';
 import { CreepService } from 'services/creep';
 import { RoomService } from 'services/room';
 import { getCreepsInQueue, orderCreep } from 'utils/order';
-import { getMaxTierSimpleWorker, getSimpleWorkerBody } from 'utils/profile';
+import { getCostForBody, getMaxTierSimpleWorker, getSimpleWorkerBody } from 'utils/profile';
 
 /**
  * The `HarvestManager` class orchestrates the energy gathering activities and behaviors of the bot.
@@ -43,13 +43,34 @@ export class HarvestManager extends Manager {
   }
 
   private organizeEnergyHarvesting(room: Room) {
+    const energyLimit = this.getEnergyLimit(room);
+    this.removeExpensiveOrders(room, energyLimit);
+
     const sources = room.find(FIND_SOURCES);
     for (const source of sources) {
-      this.orderHarvesters(room, source.id, room.name);
+      this.orderHarvesters(room, source.id, room.name, energyLimit);
     }
   }
 
-  private orderHarvesters(room: Room, sourceId: string, sourceRoom: string) {
+  /**
+   * Without a harvester, nobody fills the extensions, and a spawn refills itself only up to its own capacity.
+   * A body for the full energy capacity of the room could then wait forever.
+   */
+  private getEnergyLimit(room: Room) {
+    const hasHarvester = this.creepService.getCreeps(Role.Harvester, null, room.name).length > 0;
+    return hasHarvester ? room.energyCapacityAvailable : Math.max(room.energyAvailable, SPAWN_ENERGY_CAPACITY);
+  }
+
+  /**
+   * The spawn tries only the first order of the queue, so a harvester order above the limit blocks all others.
+   */
+  private removeExpensiveOrders(room: Room, energyLimit: number) {
+    room.memory.orders = room.memory.orders?.filter(
+      order => order.memory.role !== Role.Harvester || getCostForBody(order.body) <= energyLimit
+    );
+  }
+
+  private orderHarvesters(room: Room, sourceId: string, sourceRoom: string, energyLimit: number) {
     const spawn = room.getMySpawn();
     if (!spawn) {
       return;
@@ -61,7 +82,7 @@ export class HarvestManager extends Manager {
 
     if (active + ordered === 0) {
       const order = new Order();
-      const maxTier = getMaxTierSimpleWorker(room.energyCapacityAvailable);
+      const maxTier = getMaxTierSimpleWorker(energyLimit);
       order.body = getSimpleWorkerBody(maxTier);
       if (room.name === sourceRoom) {
         order.priority = Priority.Important;

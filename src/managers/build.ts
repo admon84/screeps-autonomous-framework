@@ -47,7 +47,7 @@ export class BuildManager extends Manager {
   }
 
   private orderBuilder(room: Room) {
-    const active = this.creepService.getCreeps(Role.Builder).length;
+    const active = this.creepService.getCreeps(Role.Builder, null, room.name).length;
     const ordered = getCreepsInQueue(room, Role.Builder);
 
     if (active + ordered === 0) {

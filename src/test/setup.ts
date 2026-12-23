@@ -31,6 +31,7 @@ Object.assign(globalThis, {
   MAX_CREEP_SIZE: 50,
   BODYPART_COST: bodyPartCost,
   OK: 0,
+  ERR_NOT_ENOUGH_ENERGY: -6,
   ERR_NOT_IN_RANGE: -9,
   FIND_HOSTILE_CREEPS: 103,
   FIND_SOURCES: 105,
@@ -41,5 +42,6 @@ Object.assign(globalThis, {
   STRUCTURE_EXTENSION: 'extension',
   STRUCTURE_SPAWN: 'spawn',
   STRUCTURE_TOWER: 'tower',
+  SPAWN_ENERGY_CAPACITY: 300,
   TOWER_ENERGY_COST: 10
 });
