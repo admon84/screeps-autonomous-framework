@@ -27,7 +27,7 @@ alert('✨=== Global Reset ===✨');
 /**
  * Wrap the main loop with the error mapper if enabled.
  */
-const loopWrapper = USE_ERROR_MAPPER ? ErrorMapper.wrapLoop.bind(ErrorMapper) : (f: () => void) => f();
+const loopWrapper = USE_ERROR_MAPPER ? ErrorMapper.wrapLoop.bind(ErrorMapper) : (f: () => void) => f;
 
 /**
  * The main loop is the entry point for the bot.
