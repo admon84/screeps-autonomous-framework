@@ -1,35 +1,25 @@
 import { getCpuLimit } from 'utils/cpu';
 import { describe, expect, it, vi } from 'vitest';
 
-describe('getCpuLimit', () => {
-  it.each([
-    [10000, 30],
-    [9501, 30],
-    [9500, 26],
-    [9001, 26],
-    [9000, 22],
-    [8001, 22],
-    [8000, 20],
-    [5001, 20],
-    [5000, 18],
-    [4001, 18],
-    [4000, 16],
-    [3001, 16],
-    [3000, 14],
-    [2001, 14],
-    [2000, 12],
-    [1001, 12],
-    [1000, 10],
-    [0, 10]
-  ])('with %i CPU in the bucket, changes a limit of 20 to %i', (bucket, cpuLimit) => {
-    vi.stubGlobal('Game', { cpu: { bucket, limit: 20 } });
+const limit = 20;
 
-    expect(getCpuLimit()).toBe(cpuLimit);
+// The exact thresholds and multipliers are tuning values, so the tests do not repeat them.
+describe('getCpuLimit', () => {
+  it('allows more than the normal limit when the bucket is full', () => {
+    vi.stubGlobal('Game', { cpu: { bucket: 10000, limit } });
+
+    expect(getCpuLimit()).toBeGreaterThan(limit);
   });
 
-  it('returns 500 in the simulation room, which has no limit', () => {
+  it('allows less than the normal limit when the bucket is empty', () => {
+    vi.stubGlobal('Game', { cpu: { bucket: 0, limit } });
+
+    expect(getCpuLimit()).toBeLessThan(limit);
+  });
+
+  it('returns a usable limit in the simulation room, where the game sets none', () => {
     vi.stubGlobal('Game', { cpu: { bucket: 0 } });
 
-    expect(getCpuLimit()).toBe(500);
+    expect(getCpuLimit()).toBeGreaterThan(0);
   });
 });

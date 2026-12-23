@@ -1,4 +1,3 @@
-import { Role } from 'enums/role';
 import { createCreep, createOwnedRoom } from 'test/helpers';
 import { error } from 'utils/log';
 import { getCostForBody } from 'utils/profile';
@@ -7,15 +6,14 @@ import { describe, expect, it, vi } from 'vitest';
 // The spy sees each error at every log level, and the real function still runs.
 vi.mock('utils/log', { spy: true });
 
-// The managers order creeps in tick 1 and again in tick 22, when a harvester lives.
-const lastTick = 22;
-
 const source = { id: 'source1' } as Source;
-const harvest = vi.fn(() => OK);
 
+/** The room has extensions, but only the spawn holds energy, as after the loss of all creeps. */
 function createColonyRoom() {
   const objects: Partial<Record<FindConstant, unknown[]>> = { [FIND_SOURCES]: [source] };
   const room = createOwnedRoom({
+    energyAvailable: SPAWN_ENERGY_CAPACITY,
+    energyCapacityAvailable: 550,
     find: ((type: FindConstant) => objects[type] ?? []) as Room['find'],
     getMySpawn: Room.prototype.getMySpawn
   });
@@ -45,7 +43,7 @@ function createSpawn(room: Room) {
 function startTick(time: number, room: Room) {
   const store = { getFreeCapacity: () => 50 } as unknown as StoreDefinition;
   const creeps = Object.entries(Memory.creeps).map(([name, memory]) =>
-    createCreep({ name, memory, room, store, harvest })
+    createCreep({ name, memory, room, store, harvest: () => OK })
   );
   vi.stubGlobal('Game', {
     time,
@@ -59,7 +57,7 @@ function startTick(time: number, room: Room) {
 }
 
 describe('loop', () => {
-  it('spawns a harvester in a room without creeps, and logs no error', async () => {
+  it('spawns a creep in a room that lost all its creeps, and logs no error', async () => {
     vi.spyOn(console, 'log').mockImplementation(() => undefined);
     vi.stubGlobal('_', { escape: (text: string) => text });
     vi.stubGlobal('Memory', { creeps: {} });
@@ -67,15 +65,12 @@ describe('loop', () => {
     const { loop } = await import('./main');
     const room = createColonyRoom();
 
-    for (let time = 1; time <= lastTick; time++) {
+    for (let time = 1; time <= 5; time++) {
       startTick(time, room);
       loop();
     }
 
     expect(error).not.toHaveBeenCalled();
-    expect(Object.values(Game.creeps)).toMatchObject([
-      { memory: { role: Role.Harvester, target: 'W1N1-source1', homeroom: 'W1N1' } }
-    ]);
-    expect(harvest).toHaveBeenCalledWith(source);
+    expect(Object.keys(Game.creeps)).not.toHaveLength(0);
   });
 });

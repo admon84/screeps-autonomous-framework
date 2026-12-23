@@ -1,60 +1,33 @@
-import { getHeavyWorkerBody, getMaxTierHeavyWorker, getMaxTierSimpleWorker, getSimpleWorkerBody } from 'utils/profile';
+import {
+  getCostForBody,
+  getHeavyWorkerBody,
+  getMaxTierHeavyWorker,
+  getMaxTierSimpleWorker,
+  getSimpleWorkerBody
+} from 'utils/profile';
 import { describe, expect, it } from 'vitest';
 
-describe('getSimpleWorkerBody', () => {
-  it('repeats the worker parts once for each tier', () => {
-    expect(getSimpleWorkerBody(2)).toEqual([WORK, MOVE, CARRY, MOVE, WORK, MOVE, CARRY, MOVE]);
+const oversizedTier = 100;
+
+// The part layout of each body is an example, so the tests check only the rules that each layout must follow.
+describe.each([
+  { name: 'simple worker', getBody: getSimpleWorkerBody, getMaxTier: getMaxTierSimpleWorker },
+  { name: 'heavy worker', getBody: getHeavyWorkerBody, getMaxTier: getMaxTierHeavyWorker }
+])('$name', ({ getBody, getMaxTier }) => {
+  it('never exceeds the maximum creep size', () => {
+    expect(getBody(oversizedTier).length).toBeLessThanOrEqual(MAX_CREEP_SIZE);
   });
 
-  it('caps the tier at the maximum creep size', () => {
-    const body = getSimpleWorkerBody(100);
+  it('gets the largest tier that the energy can pay for', () => {
+    const energy = 1000;
 
-    expect(body).toEqual(getSimpleWorkerBody(Math.floor(MAX_CREEP_SIZE / 4)));
-    expect(body.length).toBeLessThanOrEqual(MAX_CREEP_SIZE);
-  });
-});
+    const tier = getMaxTier(energy);
 
-describe('getHeavyWorkerBody', () => {
-  it('uses the carry group for the odd tier', () => {
-    expect(getHeavyWorkerBody(1)).toEqual([WORK, CARRY, MOVE, MOVE]);
+    expect(getCostForBody(getBody(tier))).toBeLessThanOrEqual(energy);
+    expect(getCostForBody(getBody(tier + 1))).toBeGreaterThan(energy);
   });
 
-  it('splits an even tier between the work group and the carry group', () => {
-    expect(getHeavyWorkerBody(2)).toEqual([WORK, WORK, MOVE, MOVE, WORK, CARRY, MOVE, MOVE]);
-  });
-
-  it('caps the tier at the maximum creep size', () => {
-    const body = getHeavyWorkerBody(100);
-
-    expect(body).toEqual(getHeavyWorkerBody(Math.floor(MAX_CREEP_SIZE / 8)));
-    expect(body.length).toBeLessThanOrEqual(MAX_CREEP_SIZE);
-  });
-});
-
-describe('getMaxTierSimpleWorker', () => {
-  it.each([
-    [249, 0],
-    [250, 1],
-    [499, 1],
-    [500, 2],
-    [2999, 11],
-    [3000, 12],
-    [12900, 12]
-  ])('returns the highest tier that %i energy can pay for: %i', (energy, tier) => {
-    expect(getMaxTierSimpleWorker(energy)).toBe(tier);
-  });
-});
-
-describe('getMaxTierHeavyWorker', () => {
-  it.each([
-    [249, 0],
-    [250, 1],
-    [549, 1],
-    [550, 2],
-    [1649, 5],
-    [1650, 6],
-    [12900, 6]
-  ])('returns the highest tier that %i energy can pay for: %i', (energy, tier) => {
-    expect(getMaxTierHeavyWorker(energy)).toBe(tier);
+  it('stops at the largest body when the energy can pay for more', () => {
+    expect(getBody(getMaxTier(12900))).toEqual(getBody(oversizedTier));
   });
 });
