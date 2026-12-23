@@ -36,7 +36,7 @@ The tests use [Vitest](https://vitest.dev) and live next to the source files as 
 - `npm test` runs all tests one time.
 - `npx vitest` runs them again on each change.
 
-The game constants that the tests need are set in `src/test/setup.ts`.
+The game constants and classes that the tests need are set in `src/test/setup.ts`, and `src/test/helpers.ts` builds mock rooms, orders, and creeps.
 
 ## Kudos
 

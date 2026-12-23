@@ -1,23 +1,8 @@
-import { Order } from 'classes/order';
 import { LogLevel } from 'enums/logLevel';
-import { Priority } from 'enums/priority';
 import { Role } from 'enums/role';
+import { createOrder, createRoom } from 'test/helpers';
 import { getCreepsInQueue, orderCreep } from 'utils/order';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-
-const roomWithSpawn = {
-  name: 'W1N1',
-  energyCapacityAvailable: 300,
-  getMySpawn: () => ({}) as StructureSpawn
-};
-
-function createRoom(overrides: Partial<Room> = {}) {
-  return { ...roomWithSpawn, memory: {}, ...overrides } as unknown as Room;
-}
-
-function createOrder(body: BodyPartConstant[] = [WORK, CARRY, MOVE], role = Role.Harvester, target = 'a'): Order {
-  return { priority: Priority.Standard, body, memory: { role, tier: 1, target } };
-}
 
 const largestBody: BodyPartConstant[] = Array(MAX_CREEP_SIZE).fill(MOVE);
 const oversizedBody: BodyPartConstant[] = [...largestBody, MOVE];
