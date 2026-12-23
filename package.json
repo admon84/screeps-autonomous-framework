@@ -9,6 +9,7 @@
   "license": "Unlicense",
   "main": "src/main.ts",
   "scripts": {
+    "test": "vitest run",
     "lint": "eslint src/**/*.ts",
     "lint-fix": "npm run lint -- --fix",
     "format": "prettier src/**/*.ts --write",
@@ -40,7 +41,8 @@
     "rollup-plugin-delete": "^3.0.2",
     "rollup-plugin-typescript2": "^0.37.0",
     "tsconfig-paths": "^4.2.0",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "source-map": "0.6.1"
