@@ -29,6 +29,15 @@ Use the NPM scripts as aliases for Rollup commands to simplify the build and upl
 
 **Note:** For uploading code to a private server, you must create your username and password on the server with the help of [screepsmod-auth](https://github.com/ScreepsMods/screepsmod-auth).
 
+### Run the Tests
+
+The tests use [Vitest](https://vitest.dev) and live next to the source files as `*.test.ts`.
+
+- `npm test` runs all tests one time.
+- `npx vitest` runs them again on each change.
+
+The game constants and classes that the tests need are set in `src/test/setup.ts`, and `src/test/helpers.ts` builds mock rooms, orders, and creeps.
+
 ## Kudos
 
 Special thanks to @kasami for inspiring this project with the original KasamiBot.

@@ -68,17 +68,19 @@ export function getCostForBody(body: BodyPartConstant[]) {
 
 /**
  * Determines the maximum size based on energy for a creep body method.
- *
+ * The body methods cap the tier, so a body that stops growing is the largest one.
  */
 function getMaxTier(energy: number, bodyFunction: Function) {
   let tier = 0;
+  let size = 0;
   let maxReached = false;
   for (let i = 1; !maxReached; i++) {
-    const cost = getCostForBody(bodyFunction(i));
-    if (cost > energy || bodyFunction(i).length > MAX_CREEP_SIZE) {
+    const body: BodyPartConstant[] = bodyFunction(i);
+    if (getCostForBody(body) > energy || body.length > MAX_CREEP_SIZE || body.length === size) {
       maxReached = true;
     } else {
       tier = i;
+      size = body.length;
     }
   }
   return tier;

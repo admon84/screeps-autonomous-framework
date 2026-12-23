@@ -49,10 +49,9 @@ export class ErrorMapper {
       return this.cache[stack];
     }
 
-    let match: RegExpExecArray | null;
     let outStack = error.toString();
 
-    while ((match = this._regexSearch.exec(stack))) {
+    for (const match of stack.matchAll(this._regexSearch)) {
       if (match[2] === 'main') {
         const pos = this.consumer.originalPositionFor({ column: parseInt(match[4], 10), line: parseInt(match[3], 10) });
 

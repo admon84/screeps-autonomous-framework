@@ -52,6 +52,6 @@ Creep.prototype.setStateAndRun = function (state, runFunction, ...args) {
   const canRunFunction = !this.hadState(state);
   this.setState(state);
   if (canRunFunction) {
-    runFunction(this, args);
+    runFunction(this, ...args);
   }
 };
